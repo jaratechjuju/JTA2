@@ -1,0 +1,101 @@
+import { useState } from "react";
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [form, setForm] = useState({ name: "", branch: "Astronomy" });
+  const [score, setScore] = useState(null);
+
+  const branches = [
+    "Astronomy",
+    "Zoology",
+    "Biology",
+    "Geology",
+    "Psychology",
+    "Physics",
+  ];
+
+  const questions = {
+    Astronomy: [
+      { q: "What is the closest planet to the sun?", a: "Mercury" },
+    ],
+    Biology: [
+      { q: "What is the basic unit of life?", a: "Cell" },
+    ],
+  };
+
+  const [answers, setAnswers] = useState({});
+
+  const handleSignup = () => {
+    setUser(form);
+  };
+
+  const handleSubmitTest = () => {
+    let correct = 0;
+    questions[user.branch]?.forEach((q, i) => {
+      if (answers[i]?.toLowerCase() === q.a.toLowerCase()) {
+        correct++;
+      }
+    });
+    setScore(correct);
+
+    // Send data to backend (placeholder)
+    console.log({ name: user.name, branch: user.branch, score: correct });
+  };
+
+  if (!user) {
+    return (
+      <div className="p-6">
+        <h1 className="text-2xl font-bold">JaraTech Signup</h1>
+        <input
+          placeholder="Name"
+          className="border p-2 m-2"
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
+        <select
+          className="border p-2 m-2"
+          onChange={(e) => setForm({ ...form, branch: e.target.value })}
+        >
+          {branches.map((b) => (
+            <option key={b}>{b}</option>
+          ))}
+        </select>
+        <button className="bg-blue-500 text-white p-2" onClick={handleSignup}>
+          Sign Up
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6">
+      <h1 className="text-xl">Welcome {user.name}</h1>
+      <h2>Branch: {user.branch}</h2>
+
+      <h3 className="mt-4 font-bold">Test</h3>
+      {questions[user.branch]?.map((q, i) => (
+        <div key={i}>
+          <p>{q.q}</p>
+          <input
+            className="border p-1"
+            onChange={(e) =>
+              setAnswers({ ...answers, [i]: e.target.value })
+            }
+          />
+        </div>
+      ))}
+
+      <button
+        className="bg-green-500 text-white p-2 mt-3"
+        onClick={handleSubmitTest}
+      >
+        Submit Test
+      </button>
+
+      {score !== null && (
+        <div className="mt-4">
+          <h3>Your Score: {score}</h3>
+        </div>
+      )}
+    </div>
+  );
+}
